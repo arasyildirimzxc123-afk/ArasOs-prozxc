@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARAS OSLO OS - DIRECT ATTACK</title>
+    <script src="https://copy.sh/v86/build/libv86.js"></script>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; }
+        #screen_container { width: 100%; height: 100%; }
+        #oslo-log { position: absolute; top: 10px; color: #ff0000; font-family: monospace; z-index: 100; font-size: 14px; text-shadow: 0 0 5px #000; }
+    </style>
+</head>
+<body>
+
+<div id="oslo-log">APPLE GÜVENLİK DUVARI DELİNİYOR...</div>
+<div id="screen_container"></div>
+
+<script>
+    const log = document.getElementById("oslo-log");
+
+    // ARAS: Sayfa açılır açılmaz direkt saldırı başlıyor!
+    window.onload = function() {
+        log.innerText = "MOTOR ZORLANIYOR... LÜTFEN BEKLE";
+        
+        const emulator = new V86Starter({
+            wasm_path: "https://copy.sh/v86/build/v86.wasm",
+            memory_size: 256 * 1024 * 1024,
+            vga_memory_size: 8 * 1024 * 1024,
+            screen_container: document.getElementById("screen_container"),
+            bios: { url: "https://copy.sh/v86/bios/seabios.bin" },
+            vga_bios: { url: "https://copy.sh/v86/bios/vgabios.bin" },
+            
+            // Apple'ın hissetmeyeceği kadar küçük ama gerçek bir sistem (FreeDOS)
+            fda: { url: "https://copy.sh/v86/images/freedos722.img" },
+            
+            autostart: true, // Direkt ateşle!
+            disable_keyboard: false,
+            disable_mouse: false,
+            async_boot: true
+        });
+
+        // Eğer 5 saniye içinde yazı gelmezse, Apple'ın kilitlediğini anlarız
+        setTimeout(() => {
+            if (log.innerText.includes("ZORLANIYOR")) {
+                log.innerText = "APPLE ENGELLEDİ! EKRANA BİR KEZ DOKUN!";
+                log.style.color = "yellow";
+            }
+        }, 5000);
+
+        // Apple "dokunmadan başlatmam" derse, ekrana ilk dokunuşta motoru vurdururuz
+        window.onclick = () => {
+            emulator.run();
+            log.innerText = "SİSTEM ÇALIŞTI - ARAS OSLO OS";
+            log.style.color = "#0f0";
+        };
+    };
+</script>
+</body>
+</html>
